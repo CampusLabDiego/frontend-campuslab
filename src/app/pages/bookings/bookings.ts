@@ -115,6 +115,42 @@ export class Bookings implements OnInit {
     );
   });
 
+  paginaActual = signal(1);
+  readonly filasPorPagina = 10;
+
+  totalPaginas = computed(() =>
+    Math.max(
+      1,
+      Math.ceil(
+        this.reservasFiltradas().length / this.filasPorPagina
+      )
+    )
+  );
+
+  reservasPagina = computed(() => {
+    const pagina = Math.min(
+      this.paginaActual(),
+      this.totalPaginas()
+    );
+
+    const inicio = (pagina - 1) * this.filasPorPagina;
+
+    return this.reservasFiltradas().slice(
+      inicio,
+      inicio + this.filasPorPagina
+    );
+  });
+
+  cambiarPagina(pagina: number): void {
+    if (
+      Number.isInteger(pagina)
+      && pagina >= 1
+      && pagina <= this.totalPaginas()
+    ) {
+      this.paginaActual.set(pagina);
+    }
+  }
+
   get puedeGestionar(): boolean {
     return tieneAlgunRol(
       this.msal.instance.getActiveAccount(),

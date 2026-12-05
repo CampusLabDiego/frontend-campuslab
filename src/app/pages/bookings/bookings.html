@@ -12,7 +12,7 @@
         placeholder="Buscar por número, recurso, usuario o estado..."
         aria-label="Buscar reserva"
         [ngModel]="busqueda()"
-        (ngModelChange)="busqueda.set($event)">
+        (ngModelChange)="busqueda.set($event); paginaActual.set(1)">
 
       <button
         type="button"
@@ -295,7 +295,7 @@
               </thead>
 
               <tbody>
-                <tr *ngFor="let reserva of reservasFiltradas()">
+                <tr *ngFor="let reserva of reservasPagina()">
                   <td>#{{ reserva.id }}</td>
                   <td>{{ reserva.resourceName }}</td>
                   <td>{{ reserva.userEmail }}</td>
@@ -427,6 +427,32 @@
               </tbody>
             </table>
           </div>
+
+          <nav
+            *ngIf="reservasFiltradas().length > filasPorPagina"
+            class="pagination"
+            aria-label="Páginas de reservas">
+
+            <button
+              type="button"
+              class="btn-secondary"
+              [disabled]="paginaActual() <= 1"
+              (click)="cambiarPagina(paginaActual() - 1)">
+              Anterior
+            </button>
+
+            <span>
+              Página {{ paginaActual() }} de {{ totalPaginas() }}
+            </span>
+
+            <button
+              type="button"
+              class="btn-secondary"
+              [disabled]="paginaActual() >= totalPaginas()"
+              (click)="cambiarPagina(paginaActual() + 1)">
+              Siguiente
+            </button>
+          </nav>
 
           <p
             *ngIf="reservasFiltradas().length === 0"
