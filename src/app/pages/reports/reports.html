@@ -1,28 +1,117 @@
 <div class="page-container">
+  <app-page-header></app-page-header>
 
-<app-page-header></app-page-header>
+  <main class="page-card">
+    <header class="page-title">
+      <h1>📊 Reportería</h1>
+      <p>Descarga reportes de reservas y auditoría de CampusLab en formato Excel.</p>
+    </header>
 
+    <p *ngIf="mensaje()" class="exito" role="status">
+      {{ mensaje() }}
+    </p>
 
-<section class="page-card">
+    <p *ngIf="error()" class="error" role="alert">
+      {{ error() }}
+    </p>
 
-<h1>📊 Reportería</h1>
+    <p *ngIf="errorFiltros()" class="aviso" role="status">
+      {{ errorFiltros() }}
+    </p>
 
-<p>
-Indicadores de uso y ocupación de recursos CampusLab
-</p>
+    <p *ngIf="cargandoFiltros()" class="estado-carga" role="status">
+      Cargando usuarios y recursos...
+    </p>
 
+    <section class="content-box">
+      <h2>Reporte de reservas</h2>
+      <p>
+        Filtra por usuario, por recurso o por ambos. Si dejas los dos en
+        “Todos”, se exportarán todas las reservas permitidas para tu cuenta.
+      </p>
 
-<div class="content-box">
+      <form (ngSubmit)="descargarReservas()">
+        <div class="form-grid">
+          <div class="campo">
+            <label for="usuarioReserva">Usuario</label>
+            <select
+              id="usuarioReserva"
+              name="usuarioReserva"
+              [(ngModel)]="userId">
+              <option value="">Todos los usuarios</option>
+              <option *ngIf="usuarios.length === 0" disabled value="sin-usuarios">
+                No hay usuarios en las reservas disponibles
+              </option>
+              <option *ngFor="let usuario of usuarios" [value]="usuario.id">
+                {{ usuario.etiqueta }}
+              </option>
+            </select>
+          </div>
 
-<h3>Próximamente</h3>
+          <div class="campo">
+            <label for="recursoReserva">Recurso</label>
+            <select
+              id="recursoReserva"
+              name="recursoReserva"
+              [(ngModel)]="resourceId">
+              <option value="">Todos los recursos</option>
+              <option *ngIf="recursos.length === 0" disabled value="sin-recursos">
+                No hay recursos cargados
+              </option>
+              <option *ngFor="let recurso of recursos" [value]="recurso.id">
+                {{ recurso.name }}
+              </option>
+            </select>
+          </div>
+        </div>
 
-<p>
-Aquí se visualizarán métricas, indicadores y estadísticas del sistema.
-</p>
+        <div class="form-actions">
+          <button
+            type="submit"
+            class="btn-primary"
+            [disabled]="descargando()">
+            {{ descargando() ? 'Generando Excel...' : 'Descargar reservas' }}
+          </button>
+        </div>
+      </form>
+    </section>
 
-</div>
+    <section class="content-box">
+      <h2>Reporte de auditoría</h2>
+      <p>
+        Selecciona una reserva para filtrar la auditoría. Si dejas “Todas las
+        reservas”, se exportarán los eventos disponibles.
+      </p>
 
+      <form (ngSubmit)="descargarAuditoria()">
+        <div class="form-grid">
+          <div class="campo">
+            <label for="reservaAuditoria">Reserva</label>
+            <select
+              id="reservaAuditoria"
+              name="reservaAuditoria"
+              [(ngModel)]="bookingId">
+              <option value="">Todas las reservas</option>
+              <option
+                *ngFor="let reserva of reservas"
+                [value]="reserva.id">
+                {{ reserva.resourceName }} —
+                {{ reserva.userEmail }} —
+                {{ reserva.startDateTime | date:'dd/MM/yyyy HH:mm' }}
+              </option>
+            </select>
+          </div>
+        </div>
 
-</section>
-
+        <div class="form-actions">
+          <button
+            type="submit"
+            class="btn-primary"
+            [disabled]="descargando()">
+            {{ descargando() ? 'Generando Excel...' : 'Descargar auditoría' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </main>
 </div>
